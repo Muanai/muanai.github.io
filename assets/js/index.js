@@ -680,10 +680,29 @@ function toggleMobileCard(id) {
   if (card) card.classList.toggle('open');
 }
 
-/* ── INIT ── */
+/* ── INIT PROJECT TABS (VERCEL TABS STYLE) ── */
+const projectTabsContainer = document.querySelector('.project-tabs');
+const projectTabHoverHighlight = document.getElementById('project-tab-hover-highlight');
+
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => switchTab(btn.dataset.tab, true));
+  
+  if (projectTabHoverHighlight) {
+    btn.addEventListener('mouseenter', () => {
+      const left = btn.offsetLeft;
+      const width = btn.offsetWidth;
+      projectTabHoverHighlight.style.transform = `translateX(${left}px)`;
+      projectTabHoverHighlight.style.width = `${width}px`;
+      projectTabHoverHighlight.style.opacity = '1';
+    });
+  }
 });
+
+if (projectTabsContainer && projectTabHoverHighlight) {
+  projectTabsContainer.addEventListener('mouseleave', () => {
+    projectTabHoverHighlight.style.opacity = '0';
+  });
+}
 
 switchTab('featured', false);
 

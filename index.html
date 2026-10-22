@@ -23,7 +23,7 @@
     rel="stylesheet" />
 
 
-  <link rel="stylesheet" href="assets/css/index.css?v=5">
+  <link rel="stylesheet" href="assets/css/index.css?v=6">
 </head>
 
 <body>
@@ -111,8 +111,7 @@
 
   <!-- ── HERO ── -->
   <section class="hero" id="home">
-    <div class="hero-top-glow"></div>
-    <div class="hero-dot-bg"></div>
+    <canvas id="hero-reaction-canvas" class="hero-reaction-canvas" aria-hidden="true"></canvas>
 
     <main class="hero-inner">
 
@@ -214,6 +213,7 @@
           <button class="tab-btn" data-tab="ops-analytics" role="tab">Operational Analytics</button>
           <button class="tab-btn" data-tab="comvis" role="tab">Computer Vision</button>
           <button class="tab-btn" data-tab="nlp" role="tab">NLP</button>
+          <div class="tab-hover-highlight" id="project-tab-hover-highlight" aria-hidden="true"></div>
           <div class="tab-indicator" id="project-tab-indicator" aria-hidden="true"></div>
         </div>
       </div>
@@ -1371,7 +1371,8 @@
     updateLocalTime();
     setInterval(updateLocalTime, 10000);
   </script>
-  <script src="assets/js/index.js"></script>
+  <script src="assets/js/index.js?v=6"></script>
+  <script src="assets/js/hero-reaction-front.js"></script>
   <script src="assets/js/hero-ticker.js"></script>
   <script src="assets/js/hairline-figures.js"></script>
 </body>

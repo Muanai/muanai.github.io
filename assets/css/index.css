@@ -282,59 +282,26 @@ nav {
   }
 }
 
-.hero-top-glow {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 190vw;
-  height: 55vh;
-  background: radial-gradient(ellipse 70% 60% at 50% -10%,
-      rgba(255, 97, 97, 0.45) 0%,
-      rgba(255, 87, 34, 0.18) 40%,
-      transparent 70%);
-  z-index: 0;
-  pointer-events: none;
-  filter: blur(30px);
-  opacity: 1;
-  animation: glow-pulse 10s ease-in-out infinite alternate;
-}
-
-@media (min-width: 768px) {
-  .hero-top-glow {
-    width: 90vw;
-    height: 40vh;
-    background: radial-gradient(ellipse 65% 55% at 50% -10%,
-        rgba(255, 97, 97, 0.35) 0%,
-        rgba(255, 87, 34, 0.12) 45%,
-        transparent 70%);
-  }
-}
-
-@keyframes glow-pulse {
-  0% {
-    opacity: 0.8;
-    transform: translateX(-50%) scale(1);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateX(-50%) scale(1.04);
-  }
-}
-
-.hero-dot-bg {
+.hero-reaction-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   z-index: 0;
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.25) 1px, transparent 1px);
-  background-size: 24px 24px;
-  opacity: 0.2;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 75%, transparent 100%);
-  mask-image: linear-gradient(to bottom, black 0%, black 75%, transparent 100%);
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  color: #e4e4e7;
+  opacity: 0.32;
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 72%, transparent 98%);
+  mask-image: linear-gradient(to bottom, black 0%, black 72%, transparent 98%);
+}
+
+@media (max-width: 767px) {
+  .hero-reaction-canvas {
+    opacity: 0.22;
+    -webkit-mask-image: linear-gradient(to bottom, black 0%, black 58%, transparent 88%);
+    mask-image: linear-gradient(to bottom, black 0%, black 58%, transparent 88%);
+  }
 }
 
 .hero-inner {
@@ -1286,8 +1253,8 @@ body.loading {
   gap: 4px;
   flex-wrap: nowrap;
   overflow-x: auto;
-  border-bottom: 1px solid var(--hairline);
-  padding-bottom: 0;
+  border-bottom: none;
+  padding: 4px 0 8px 0;
   scrollbar-width: none;
   /* Firefox */
   -ms-overflow-style: none;
@@ -1299,6 +1266,22 @@ body.loading {
   /* Chrome/Safari */
 }
 
+/* Hover highlight pill (Vercel style) */
+.tab-hover-highlight {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+    width 0.25s cubic-bezier(0.25, 1, 0.5, 1),
+    opacity 0.2s ease;
+}
+
 .tab-btn {
   font-family: var(--font-display);
   font-size: 13px;
@@ -1306,14 +1289,13 @@ body.loading {
   color: var(--ink-tertiary);
   background: transparent;
   border: none;
-  padding: 10px 16px;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  padding: 7px 14px;
   cursor: pointer;
   transition: color 0.2s ease;
   white-space: nowrap;
   position: relative;
   z-index: 2;
+  border-radius: 6px;
 }
 
 .tab-btn:hover {
@@ -1321,22 +1303,21 @@ body.loading {
 }
 
 .tab-btn.active {
-  color: var(--ink);
-  border-bottom-color: transparent;
+  color: #ffffff;
 }
 
-/* Sliding active indicator */
+/* Sliding active indicator (Crisp white Vercel underline) */
 .tab-indicator {
   position: absolute;
   bottom: 0;
   left: 0;
   height: 2px;
-  background: var(--accent);
-  border-radius: 2px 2px 0 0;
+  background: #ffffff;
+  border-radius: 2px;
   pointer-events: none;
   z-index: 3;
   opacity: 0;
-  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.5);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
   transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1),
     width 0.3s cubic-bezier(0.25, 1, 0.5, 1),
     opacity 0.2s ease;
