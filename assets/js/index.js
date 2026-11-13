@@ -1,4 +1,11 @@
 
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual';
+}
+if (!window.location.hash) {
+  window.scrollTo(0, 0);
+}
+
 (function () {
   const loader = document.getElementById('loader');
   const textEl = document.getElementById('loader-text');
@@ -567,8 +574,12 @@ function switchTab(tab, animate = true) {
 
   if (activeBtn) {
     updateTabIndicator(activeBtn, animate);
-    if (window.innerWidth <= 768) {
-      activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    if (window.innerWidth <= 768 && animate) {
+      const tabsContainer = activeBtn.closest('.project-tabs');
+      if (tabsContainer) {
+        const targetScroll = activeBtn.offsetLeft - (tabsContainer.clientWidth / 2) + (activeBtn.offsetWidth / 2);
+        tabsContainer.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
+      }
     }
   }
 
@@ -684,11 +695,19 @@ function toggleMobileCard(id) {
 const projectTabsContainer = document.querySelector('.project-tabs');
 const projectTabHoverHighlight = document.getElementById('project-tab-hover-highlight');
 
+const canHover = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
 document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => switchTab(btn.dataset.tab, true));
+  btn.addEventListener('click', () => {
+    switchTab(btn.dataset.tab, true);
+    if (projectTabHoverHighlight && !canHover()) {
+      projectTabHoverHighlight.style.opacity = '0';
+    }
+  });
   
   if (projectTabHoverHighlight) {
-    btn.addEventListener('mouseenter', () => {
+    btn.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'touch' || !canHover()) return;
       const left = btn.offsetLeft;
       const width = btn.offsetWidth;
       projectTabHoverHighlight.style.transform = `translateX(${left}px)`;
@@ -702,6 +721,10 @@ if (projectTabsContainer && projectTabHoverHighlight) {
   projectTabsContainer.addEventListener('mouseleave', () => {
     projectTabHoverHighlight.style.opacity = '0';
   });
+
+  projectTabsContainer.addEventListener('touchstart', () => {
+    projectTabHoverHighlight.style.opacity = '0';
+  }, { passive: true });
 }
 
 switchTab('featured', false);
