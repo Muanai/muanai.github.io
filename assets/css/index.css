@@ -2156,11 +2156,205 @@ body.loading {
   border: 1px solid var(--hairline);
   border-radius: 12px;
   padding: 24px;
-  transition: border-color 0.15s;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .exp-card:hover {
   border-color: var(--hairline-strong);
+}
+
+/* ── IMPACT EXPERIENCE (3-Column Editorial Layout) ── */
+.exp-impact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.exp-impact-card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  padding: 24px 20px;
+  border-radius: 14px;
+  background: var(--surface-1);
+}
+
+.exp-impact-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(1.03);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: opacity 0.35s ease-out, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.exp-impact-card[data-exp-theme="1"] .exp-impact-bg {
+  background-image: url('../exp/exp-wave-1.webp');
+}
+
+.exp-impact-card[data-exp-theme="2"] .exp-impact-bg {
+  background-image: url('../exp/exp-wave-2.webp');
+}
+
+.exp-impact-card[data-exp-theme="3"] .exp-impact-bg {
+  background-image: url('../exp/exp-wave-3.webp');
+}
+
+.exp-impact-card[data-exp-theme="4"] .exp-impact-bg {
+  background-image: url('../exp/exp-wave-4.webp');
+}
+
+.exp-impact-card[data-exp-theme="5"] .exp-impact-bg {
+  background-image: url('../exp/exp-wave-5.webp');
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .exp-impact-card:hover {
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+
+  .exp-impact-card:hover .exp-impact-bg {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .exp-impact-card:hover .exp-impact-company,
+  .exp-impact-card:hover .exp-kv-val,
+  .exp-impact-card:hover .exp-achievement-text {
+    color: #ffffff;
+    text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55);
+    transition: color 0.25s ease, text-shadow 0.25s ease;
+  }
+
+  .exp-impact-card:hover .exp-impact-tagline,
+  .exp-impact-card:hover .exp-impact-period,
+  .exp-impact-card:hover .exp-kv-label {
+    color: rgba(255, 255, 255, 0.82);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+    transition: color 0.25s ease, text-shadow 0.25s ease;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .exp-impact-card .exp-impact-bg {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+}
+
+.exp-impact-col-brand,
+.exp-impact-col-meta,
+.exp-impact-col-body {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.exp-impact-col-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.exp-impact-brand-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.exp-impact-company {
+  font-size: clamp(20px, 4.5vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  line-height: 1.15;
+}
+
+.exp-impact-tagline {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-tertiary);
+  margin-top: 3px;
+}
+
+.exp-impact-period {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-tertiary);
+}
+
+/* Column 2: Key-Value Metadata Grid */
+.exp-kv-grid {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  row-gap: 10px;
+  column-gap: 12px;
+  align-items: baseline;
+  padding: 14px 0;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.exp-kv-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-tertiary);
+}
+
+.exp-kv-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+/* Column 3: Body */
+.exp-impact-col-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.exp-impact-col-body .exp-achievements {
+  margin-bottom: 0;
+}
+
+@media (min-width: 960px) {
+  .exp-impact-card {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 3.5fr) minmax(0, 5.5fr);
+    gap: 32px;
+    padding: 36px 32px;
+    align-items: start;
+  }
+
+  .exp-impact-col-brand {
+    gap: 20px;
+    height: 100%;
+  }
+
+  .exp-impact-brand-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .exp-kv-grid {
+    grid-template-columns: 88px 1fr;
+    row-gap: 14px;
+    padding: 4px 0 0;
+    border-top: none;
+    border-bottom: none;
+  }
 }
 
 /* LinkedIn-style header */
