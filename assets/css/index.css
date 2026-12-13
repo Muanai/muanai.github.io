@@ -2199,7 +2199,7 @@ body.loading {
 }
 
 .exp-impact-card[data-exp-theme="2"] .exp-impact-bg {
-  background-image: url('../exp/exp-wave-2.webp?v=2');
+  background-image: url('../exp/exp-wave-2.webp?v=3');
 }
 
 .exp-impact-card[data-exp-theme="3"] .exp-impact-bg {
@@ -2207,7 +2207,7 @@ body.loading {
 }
 
 .exp-impact-card[data-exp-theme="4"] .exp-impact-bg {
-  background-image: url('../exp/exp-wave-4.webp?v=2');
+  background-image: url('../exp/exp-wave-4.webp?v=4');
 }
 
 .exp-impact-card[data-exp-theme="5"] .exp-impact-bg {
@@ -2241,10 +2241,9 @@ body.loading {
   }
 }
 
-@media (hover: none), (pointer: coarse) {
+@media (hover: none), (pointer: coarse), (max-width: 768px) {
   .exp-impact-card .exp-impact-bg {
-    opacity: 0.4;
-    transform: scale(1);
+    display: none;
   }
 }
 
