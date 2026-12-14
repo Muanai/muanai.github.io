@@ -722,7 +722,7 @@ var HL = (() => {
  * Geometry carries identity: a chamfered corner and punched data columns.
  */
 const {
-  Cam, clamp, facing, fillet, fit, flatDot, hull, open, place, pointer, poly,
+  Cam, circ, clamp, facing, fillet, fit, flatDot, hull, open, place, pointer, poly,
   prism, proj, put, rad, reflect, register, ringAt, rings, rrect, run, seg,
   solid, spring, stepS, tdone, tset, tval, tween, unproj, disposer, mk,
 } = HL;
@@ -887,156 +887,139 @@ function mountSorter({ stage, svg, read }, value) {
 }
 
   /* ════════════════════════════════════════
-     LATTICE (ML ENGINEERING FIGURE)
+     TURRET (ML ENGINEERING FIGURE)
   ════════════════════════════════════════ */
-  const FOOT_LAT = 11, HMAX_LAT = 38;
-  const falloffLat = (u) => Math.exp(-3.2 * Math.min(u, 1.4) ** 2);
-  const LAYERS_LAT = [
-    { name: "in", z0: 4, y: 13, xs: [16, 40, 68, 92] },
-    { name: "hid", z0: 8, y: 59, xs: [8, 30, 54, 78, 100] },
-    { name: "out", z0: 12, y: 106, xs: [24, 54, 84] },
-  ];
+  function cylTurret(P, front, cx, cy, r, b, z0, z1) {
+    const outer = circ(r, 14).map((q) => ({ ...q, u: cx + q.u, v: cy + q.v }));
+    const inner = circ(r - b, 14).map((q) => ({ ...q, u: cx + q.u, v: cy + q.v }));
+    return {
+      sil: poly(hull(ringAt(P, outer, z0).concat(ringAt(P, outer, z1)))),
+      crease: open(ringAt(P, run(inner, front), z1)),
+    };
+  }
 
-  function mountLattice({ stage, svg, read }, value) {
+  function mountTurret({ stage, svg, read }, value) {
     const bag = disposer();
-    const C = Cam(45, 0.5, 1.25);
+    const X0_T = 14, X1_T = 94, CX_T = 54, CY_T = 34, REST_X = 28;
+    const RAIL_Z = 4, BAR_Z = 34;
+    let throwLen = value;
 
-    fit(C, [
-      [-12, -12, -8], [122, 132, -8], [122, -12, -8], [-12, 132, -8],
-      [0, 0, 16 + HMAX_LAT], [110, 120, 16 + HMAX_LAT],
-    ], 200, 158);
+    const C = Cam(45, 0.5, 1.72);
+    fit(C, [[-2, 4, -8], [110, 66, -8], [110, 4, -8], [-2, 66, -8], [40, 10, 62], [68, 44, 62]], 200, 166);
 
     const P = proj(C), front = facing(C);
-    let R = value, over = null;
-
     const g = mk("g", {}, svg);
 
-    // 1. Base plinth
-    const [br, bi] = rings(-12, -12, 122, 132, 10, 2.5);
+    const [br, bi] = rings(2, 8, 106, 62, 6, 1.8);
     put(solid(g), prism(P, front, br, bi, -8, 0));
     reflect(svg, g, P, front, br, -8, 14);
 
-    // 2. Three stepped layer slabs
-    const slabs = [
-      { y0: -6, y1: 32, z0: 0, z1: 4 },
-      { y0: 40, y1: 78, z0: 0, z1: 8 },
-      { y0: 86, y1: 126, z0: 0, z1: 12 },
-    ];
+    const [pr, pi] = rings(46, 11, 62, 21, 3, 1.2);
+    put(solid(g), prism(P, front, pr, pi, 0, 56));
 
-    slabs.forEach((s) => {
-      const [sr, si] = rings(-6, s.y0, 116, s.y1, 6, 1.8);
-      put(solid(g), prism(P, front, sr, si, s.z0, s.z1));
-    });
+    const [rr, ri] = rings(10, 26, 98, 42, 4, 1.4);
+    put(solid(g), prism(P, front, rr, ri, 0, RAIL_Z));
+    mk("path", { d: seg(P(X0_T, CY_T, RAIL_Z + 0.1), P(X1_T, CY_T, RAIL_Z + 0.1)), class: "dash lo" }, g);
+    const axisTick = mk("path", { d: seg(P(CX_T, 27, RAIL_Z + 0.1), P(CX_T, 41, RAIL_Z + 0.1)), class: "nf hi" }, g);
 
-    // 3. Synaptic guide lines between adjacent layers
-    const guides = [];
-    for (let l = 0; l < 2; l++) {
-      const l1 = LAYERS_LAT[l], l2 = LAYERS_LAT[l + 1];
-      l1.xs.forEach((x1) => {
-        l2.xs.forEach((x2) => {
-          guides.push(seg(P(x1 + FOOT_LAT / 2, l1.y + FOOT_LAT / 2, l1.z0), P(x2 + FOOT_LAT / 2, l2.y + FOOT_LAT / 2, l2.z0)));
-        });
-      });
-    }
-    mk("path", { d: guides.join(""), class: "dash lo" }, g);
+    const car = solid(g);
+    const spec = solid(g);
+    const specDot = mk("circle", { r: 1.1, class: "dot off" }, spec.g);
+    const cone = mk("path", { class: "dash lo" }, g);
 
-    // 4. Node pillars
-    const nodes = [];
-    let totalIdx = 0;
+    const [ar, ai] = rings(48, 15, 60, 38, 3, 1.1);
+    put(solid(g), prism(P, front, ar, ai, 50, 56));
+    const barrelTop = solid(g);
+    const barrelMid = solid(g);
+    const irisRing = mk("path", { class: "nf lo" }, g);
+    const blades = Array.from({ length: 6 }, () => mk("path", { class: "nf lo" }, g));
 
-    LAYERS_LAT.forEach((ly, lIdx) => {
-      ly.xs.forEach((x, nIdx) => {
-        const restRelief = [
-          [8, 12, 14, 9],
-          [10, 18, 26, 19, 11],
-          [9, 16, 10],
-        ][lIdx][nIdx];
+    const sxSp = spring(REST_X, { k: 100, c: 18, m: 1 });
+    let drawnX = NaN, drawnThrow = NaN;
 
-        const [ring, inner] = rings(x, ly.y, x + FOOT_LAT, ly.y + FOOT_LAT, 2.8, 0.9);
-        const el = solid(g);
-        const cx = x + FOOT_LAT / 2, cy = ly.y + FOOT_LAT / 2;
+    function drawScene(sx) {
+      const [cr, ci] = rings(sx - 9, CY_T - 6.5, sx + 9, CY_T + 6.5, 2.5, 1.1);
+      put(car, prism(P, front, cr, ci, RAIL_Z, RAIL_Z + 4.5));
+      const [sr, si] = rings(sx - 4.5, CY_T - 4.5, sx + 4.5, CY_T + 4.5, 1.6, 0.8);
+      put(spec, prism(P, front, sr, si, RAIL_Z + 4.5, RAIL_Z + 11));
+      place(specDot, P(sx, CY_T, RAIL_Z + 11));
 
-        nodes.push({
-          id: totalIdx++,
-          lIdx,
-          nIdx,
-          layer: ly.name,
-          z0: ly.z0,
-          cx,
-          cy,
-          h0: restRelief,
-          ring,
-          inner,
-          el,
-          sp: spring(restRelief, { k: 90, c: 16, eps: 0.04 }),
-          drawn: NaN,
-        });
-      });
-    });
+      const dist = Math.abs(sx - CX_T);
+      const focus = Math.exp(-((dist / 20) ** 2));
+      const drop = focus * (throwLen * 0.55);
+      const bz = BAR_Z - drop;
 
-    const peak = nodes.reduce((a, b) => (b.h0 > a.h0 ? b : a));
-    const dotEl = flatDot(g, C, 0.7, "dot m");
-    let activeNode = peak;
+      put(barrelTop, cylTurret(P, front, CX_T, CY_T, 10.5, 1.5, bz + 8, 50));
+      put(barrelMid, cylTurret(P, front, CX_T, CY_T, 8.2, 1.3, bz, bz + 8.5));
 
-    function drawNode(n) {
-      const h = Math.max(1.2, n.sp.x);
-      if (Math.abs(h - n.drawn) < 0.05) return;
-      n.drawn = h;
-      put(n.el, prism(P, front, n.ring, n.inner, n.z0, n.z0 + h));
-      n.el.sil.classList.toggle("hi", h > HMAX_LAT * 0.58);
-    }
+      const ir = 2.2 + focus * (2.6 + throwLen * 0.08);
+      const iring = circ(ir + 1.4, 14).map((q) => P(CX_T + q.u, CY_T + q.v, bz));
+      irisRing.setAttribute("d", poly(iring));
 
-    const B = register(stage, (dt) => {
-      let moving = false;
-      for (const n of nodes) {
-        if (stepS(n.sp, dt)) moving = true;
-        drawNode(n);
+      for (let k = 0; k < 6; k++) {
+        const a0 = rad(k * 60 + focus * 32);
+        const a1 = a0 + rad(46);
+        blades[k].setAttribute("d", seg(
+          P(CX_T + Math.cos(a0) * 6.8, CY_T + Math.sin(a0) * 6.8, bz - 0.1),
+          P(CX_T + Math.cos(a1) * ir, CY_T + Math.sin(a1) * ir, bz - 0.1)
+        ));
       }
-      const h = Math.max(1.2, activeNode.sp.x);
-      place(dotEl, P(activeNode.cx, activeNode.cy, activeNode.z0 + h + 0.3));
+
+      cone.setAttribute("d", [
+        seg(P(CX_T - 5, CY_T - 3, bz), P(sx - 4, CY_T - 3, RAIL_Z + 11)),
+        seg(P(CX_T + 5, CY_T + 3, bz), P(sx + 4, CY_T + 3, RAIL_Z + 11)),
+      ].join(""));
+    }
+
+    const loop = register(stage, (dt) => {
+      const moving = stepS(sxSp, dt);
+      if (sxSp.x !== drawnX || throwLen !== drawnThrow) {
+        drawnX = sxSp.x;
+        drawnThrow = throwLen;
+        drawScene(drawnX);
+      }
       return moving;
     });
-    bag.add(B.unregister);
+    bag.add(loop.unregister);
+    drawScene(REST_X);
 
-    function retarget() {
-      if (!over) {
-        nodes.forEach((n) => { n.sp.t = n.h0; });
-        activeNode = peak;
+    let active = false;
+    function updateTarget(x) {
+      if (x === null) {
+        active = false;
+        sxSp.t = REST_X;
+        spec.sil.classList.remove("hi");
+        barrelMid.sil.classList.remove("hi");
+        axisTick.classList.add("hi");
+        specDot.classList.replace("m", "off");
         if (read) read.textContent = "rest";
-        B.wake();
-        return;
+      } else {
+        active = true;
+        sxSp.t = clamp(x, X0_T, X1_T);
+        const focus = Math.exp(-((Math.abs(sxSp.t - CX_T) / 20) ** 2));
+        const locked = focus > 0.78;
+        spec.sil.classList.toggle("hi", !locked);
+        barrelMid.sil.classList.toggle("hi", locked);
+        axisTick.classList.remove("hi");
+        specDot.classList.toggle("m", locked);
+        specDot.classList.toggle("off", !locked);
+        if (read) read.textContent = "focus " + focus.toFixed(2);
       }
-
-      let nearest = nodes[0], minDist = Infinity;
-      nodes.forEach((n) => {
-        const d = Math.hypot(n.cx - over[0], n.cy - over[1]);
-        if (d < minDist) { minDist = d; nearest = n; }
-        const factor = falloffLat(d / R);
-        n.sp.t = clamp(n.h0 + (HMAX_LAT - n.h0) * factor, n.h0, HMAX_LAT);
-      });
-
-      activeNode = nearest;
-      if (read) read.textContent = `node ${nearest.layer}·0${nearest.nIdx + 1}`;
-      B.wake();
+      loop.wake();
     }
 
     bag.add(pointer(stage, {
-      move: (p) => {
-        if (p[0] < 50 || p[0] > 350 || p[1] < 50 || p[1] > 270) {
-          if (over) { over = null; retarget(); }
-          return;
-        }
-        over = unproj(C, p[0], p[1], 4);
-        if (over[0] < -12 || over[0] > 122 || over[1] < -12 || over[1] > 132) over = null;
-        retarget();
+      move: ([sx, sy]) => {
+        const [wx, wy] = unproj(C, sx, sy, RAIL_Z);
+        if (wx < 6 || wx > 102 || wy < 16 || wy > 54) updateTarget(null);
+        else updateTarget(wx);
       },
-      leave: () => { over = null; retarget(); },
+      leave: () => updateTarget(null),
     }));
-
     bag.add(() => svg.replaceChildren());
 
     return {
-      set: (v) => { R = v; if (over) retarget(); },
+      set: (v) => { throwLen = v; if (active) drawScene(sxSp.x); loop.wake(); },
       destroy: bag.dispose,
     };
   }
@@ -1267,19 +1250,19 @@ function mountSorter({ stage, svg, read }, value) {
       }
     }
 
-    // 2. Lattice (Card 2: ML Engineering)
-    const latticeStage = document.getElementById('figure-lattice');
-    if (latticeStage) {
+    // 2. Turret (Card 2: ML Engineering)
+    const turretStage = document.getElementById('figure-turret');
+    if (turretStage) {
       try {
-        latticeStage.setAttribute('data-hairline', 'lattice');
-        latticeStage.setAttribute('role', 'img');
-        latticeStage.setAttribute('aria-label', 'Three stepped neural network layers: the node under the pointer spikes, propagating activation across weights.');
-        latticeStage.innerHTML = '';
-        const svg2 = HL.mk('svg', { viewBox: '0 0 400 320', 'aria-hidden': 'true' }, latticeStage);
+        turretStage.setAttribute('data-hairline', 'turret');
+        turretStage.setAttribute('role', 'img');
+        turretStage.setAttribute('aria-label', 'An optical inspection turret over a sliding rail: hovering scrubs the stage into focus.');
+        turretStage.innerHTML = '';
+        const svg2 = HL.mk('svg', { viewBox: '0 0 400 320', 'aria-hidden': 'true' }, turretStage);
         const read2 = { textContent: '' };
-        window.hairlineLattice = mountLattice({ stage: latticeStage, svg: svg2, read: read2 }, 38);
+        window.hairlineTurret = mountTurret({ stage: turretStage, svg: svg2, read: read2 }, 12);
       } catch (err) {
-        console.error('Failed to mount Lattice figure:', err);
+        console.error('Failed to mount Turret figure:', err);
       }
     }
 
