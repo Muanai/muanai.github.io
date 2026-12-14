@@ -144,12 +144,15 @@ function renderProjectLink(l) {
             </div>
           </div>`;
   }
+  const iconHtml = l.type === 'accent'
+    ? ''
+    : `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+          </svg>`;
   return `
         <a href="${l.url}" target="_blank" class="detail-link ${l.type}">
           ${l.label}
-          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-          </svg>
+          ${iconHtml}
         </a>`;
 }
 
@@ -193,6 +196,45 @@ const PROJECTS = [
     ],
   },
   {
+    id: 'calmora',
+    title: 'Calmora',
+    shortDesc: 'Mobile mental wellness & psychological first-aid companion for Indonesian Gen-Z students — Runner Up (Best Hacker) at 10th IndonesiaNEXT.',
+    tech: 'React Native / FastAPI',
+    image: 'assets/projects/calmora_cover.webp',
+    tags: ['ux-product', 'nlp'],
+    featured: true,
+    wip: false,
+    tabs: {
+      overview: {
+        label: 'Overview',
+        text: 'Mobile mental wellness and psychological first-aid companion built for Indonesian Gen-Z students at 10th IndonesiaNEXT by Telkomsel (Runner Up – Best Hacker). Combines login-free 1-tap Quick Calm exercises, Nomi (an Indonesian RAG AI companion), encrypted journaling (Jurnal Kecemasanku), and adaptive micro-missions.',
+      },
+      problem: {
+        label: 'The Problem',
+        text: 'Students facing acute anxiety or panic often abandon mental health apps that force lengthy onboarding, paywalls, or clinical jargon before offering relief — while generic chatbots risk hallucinating unsafe advice in Indonesian.',
+      },
+      process: {
+        label: 'Approach & Architecture',
+        text: 'Built with React Native 0.86.2 / Expo ~57 (TypeScript, Zustand, NativeWind, Reanimated), async FastAPI, Neon PostgreSQL + pgvector, Fernet encryption, Clerk JWKS, and Google Gemini (gemini-flash-lite-latest SSE + text-embedding-004). Designed login-free Quick Calm (breathing & 5-4-3-2-1 grounding), 1-click Burn Button, expo-av calming audio, and anti-FOMO Shadow Points.',
+        metric: { val: '0.93', sub: 'RAG Overall Score (0.98 Faithfulness, 1.93s TTFT)' },
+      },
+      outcome: {
+        label: 'Results & Impact',
+        text: 'Won Runner Up – Best Hacker at 10th IndonesiaNEXT by Telkomsel. Evaluated across 33 participants in Maze usability testing (SEQ 72) and a 20-case RAG benchmark, with 150 Shadow Points unlocking a Buy-1-Give-1 Pahlawan waitlist.',
+        metric: { val: '76.92', sub: 'SUS Score (33 Maze Participants)' },
+      },
+      lesson: {
+        label: 'Key Takeaway',
+        text: 'In high-stress moments, removing authentication friction matters more than feature depth: login-free 1-tap grounding gets users to relief first, while grounded RAG and Fernet-encrypted journaling earn long-term trust.',
+      },
+    },
+    links: [
+      { label: 'View on GitHub', url: 'https://github.com/Muanai/calmora', type: 'primary' },
+      { label: 'View Demo', url: 'https://calmora-beta.vercel.app/', type: 'accent' },
+      { label: 'Telkomsel News', url: 'https://www.telkomsel.com/about-us/news/satu-dekade-indonesianext-telkomsel-siapkan-talenta-digital-berkompetensi-ai-untuk', type: 'accent' },
+    ],
+  },
+  {
     id: 'cortex',
     title: 'Cortex Risk',
     shortDesc: 'RAG system for credit risk explainability based on financial regulation documents.',
@@ -200,7 +242,7 @@ const PROJECTS = [
     image: 'assets/projects/cortex_preview.webp',
 
     tags: ['risk-intel', 'nlp'],
-    featured: true,
+    featured: false,
     wip: false,
     tabs: {
       overview: {
@@ -227,6 +269,7 @@ const PROJECTS = [
     },
     links: [
       { label: 'View on GitHub', url: 'https://github.com/Muanai/fintech-credit-risk-xai', type: 'primary' },
+      { label: 'View Demo', url: 'https://fintech-credit-risk-xai.vercel.app/', type: 'accent' },
     ],
   },
   {
@@ -357,7 +400,7 @@ const PROJECTS = [
     image: 'assets/projects/basa_banner.webp',
 
     tags: ['nlp'],
-    featured: false,
+    featured: true,
     wip: false,
     tabs: {
       overview: {
@@ -377,13 +420,88 @@ const PROJECTS = [
         text: 'Established that automated text preprocessing must be conservative by default: destructive typo correction using character edit distance is strictly opt-in and requires caller-provided domain vocabularies, as bundling static generic dictionaries (like KBBI) silently corrupts e-commerce jargon, brand names, and technical terms. Morphological affixes must remain intact for modern dense vector representations.',
       },
       outcome: {
-        label: 'Production-Ready Tooling & Test Coverage',
-        metric: { val: '90/90 Tests Passed', sub: '0.54s Runtime | Zero Core Dependencies' },
-        text: 'Achieved 100% automated test suite passing in 0.54s with strict static typing conforming to mypy. Eliminates subword fragmentation, reducing prompt token bloat while bridging vocabulary divergence in Indonesian RAG pipelines. Version 0.1.0 published under MIT License.',
+        label: 'Adoption & Supply-Chain Trust',
+        metric: { val: '<span class="basa-dl-count">9.8K</span>+', sub: 'PyPI Downloads | 100/100 Socket.dev Score' },
+        text: 'Reached over 9.8K+ PyPI downloads while earning a 100/100 Socket.dev supply-chain score across security, vulnerability, quality, maintenance, and license checks—backed by 90/90 passing tests (0.54s) and strict mypy typing.',
       },
     },
     links: [
       { label: 'View on GitHub', url: 'https://github.com/Muanai/basa', type: 'primary' },
+      { label: 'Read Documentation', url: 'https://muanai.github.io/basa', type: 'accent' },
+    ],
+  },
+  {
+    id: 'llm-metering',
+    title: 'LLM Usage Metering & Billing',
+    shortDesc: 'Multi-tenant usage metering & Stripe billing engine for AI platforms with 100% quota boundary honesty.',
+    tech: 'FastAPI / PostgreSQL / Stripe',
+    image: null,
+    tags: ['risk-intel', 'ops-analytics'],
+    featured: false,
+    wip: true,
+    tabs: {
+      overview: {
+        label: 'Overview',
+        text: 'Production-grade multi-tenant usage metering and Stripe subscription billing engine for AI platforms and LLM gateway APIs. Enforces strict quota boundaries, lossless integer micro-cent accounting, and paywall precedence under concurrent load.',
+      },
+      problem: {
+        label: 'The Problem',
+        text: 'AI gateways suffer from race-condition quota leaks under concurrent requests, floating-point billing drift, and ambiguous error handling between exhausted credits and rate limits.',
+      },
+      process: {
+        label: 'Approach & Architecture',
+        text: 'Built with Python 3.12, FastAPI, SQLAlchemy 2.0 Async, Pydantic v2, PostgreSQL 16, and Stripe. Uses lossless integer micro-cent math (1 USD = 100,000,000 micro-cents), SHA-256 two-phase idempotency reservation, pessimistic row locking (with_for_update), and 402-before-429 precedence.',
+        metric: { val: '30/30', sub: 'Pytest Suite Passed (2.42s) & 5/5 Live Probes' },
+      },
+      outcome: {
+        label: 'Results & Impact',
+        text: 'Verified 100% quota boundary honesty with 0 leaks across 50 concurrent workers at 39.2 req/s and 151.4ms p50 admitted latency.',
+        metric: { val: '0 Leaks', sub: '50 Concurrent Workers | 39.2 req/s' },
+      },
+      lesson: {
+        label: 'Key Takeaway',
+        text: 'Financial correctness in AI metering cannot rely on eventual consistency: two-phase idempotent reservations paired with row-level locks prevent over-serving at the exact quota boundary.',
+      },
+    },
+    links: [
+      { label: 'View on GitHub', url: 'https://github.com/Muanai/llm-usage-metering-billing', type: 'primary' },
+    ],
+  },
+  {
+    id: 'mtah-2027',
+    title: 'More than a Hack 2027',
+    shortDesc: 'Spatial-temporal ball possession & match-state pipeline for optical football tracking (BAR-ATH, 25 fps).',
+    tech: 'Python / HSMM / Optical Tracking',
+    image: null,
+    tags: ['ops-analytics', 'comvis'],
+    featured: false,
+    wip: true,
+    tabs: {
+      overview: {
+        label: 'Overview',
+        text: 'Competitive ML solution for Metrica Sports (BAR-ATH, 199,319 frames @ 25 fps, 158,857 graded frames) predicting match possession states (H, A, D, X) from optical tracking (ATD), tactical homography, and Smart Tagging.',
+      },
+      problem: {
+        label: 'The Problem',
+        text: 'Frame-level ball possession models suffer from fragmented sub-second state slivers, occlusions during dense tackles, and noisy transitions between live play and dead-ball intervals.',
+      },
+      process: {
+        label: 'Approach & Architecture',
+        text: 'Designed an 8-stage ablation suite culminating in Outer-EM self-training (expanding labeled coverage from 62,070 to 93,436 frames) paired with an explicit-duration Block-5 Hidden Semi-Markov Model (HSMM) for physically coherent possession spells.',
+        metric: { val: '0.6000', sub: 'Win Spell F1 (up from 0.4242 Smooth Baseline)' },
+      },
+      outcome: {
+        label: 'Results & Impact',
+        text: 'Achieved 0.9026 macro F1, 0.9865 alive/dead F1, 0.8972 team accuracy, 17/17 ground-truth spells recovered, and 0.00% sub-1-second slivers.',
+        metric: { val: '0.9026', sub: 'Win Macro F1 | 0.00% <1s Slivers' },
+      },
+      lesson: {
+        label: 'Key Takeaway',
+        text: 'Modeling explicit state durations with an HSMM plus Outer-EM self-training eliminates noisy frame-level flickering far more effectively than post-hoc probability smoothing.',
+      },
+    },
+    links: [
+      { label: 'View on GitHub', url: 'https://github.com/Muanai/more-than-a-hack-2027', type: 'primary' },
     ],
   },
 ];
@@ -395,11 +513,13 @@ let activeProjectId = null;
 /* ── HELPERS ── */
 function getProjectsByTab(tab) {
   if (tab === 'featured') return PROJECTS.filter(p => p.featured);
-  if (tab === 'risk-intel') return PROJECTS.filter(p => p.tags.includes('risk-intel'));
-  if (tab === 'ops-analytics') return PROJECTS.filter(p => p.tags.includes('ops-analytics'));
-  if (tab === 'comvis') return PROJECTS.filter(p => p.tags.includes('comvis'));
-  if (tab === 'nlp') return PROJECTS.filter(p => p.tags.includes('nlp'));
-  return PROJECTS;
+  let filtered = PROJECTS;
+  if (tab === 'risk-intel') filtered = PROJECTS.filter(p => p.tags.includes('risk-intel'));
+  else if (tab === 'ops-analytics') filtered = PROJECTS.filter(p => p.tags.includes('ops-analytics'));
+  else if (tab === 'comvis') filtered = PROJECTS.filter(p => p.tags.includes('comvis'));
+  else if (tab === 'nlp') filtered = PROJECTS.filter(p => p.tags.includes('nlp'));
+  else if (tab === 'ux-product') filtered = PROJECTS.filter(p => p.tags.includes('ux-product'));
+  return [...filtered].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
 }
 
 const TAG_TICKERS = {
@@ -407,6 +527,7 @@ const TAG_TICKERS = {
   'ops-analytics': 'OPS',
   'comvis': 'COMV',
   'nlp': 'NLP',
+  'ux-product': 'UX/PD',
 };
 
 function renderList(projects) {
@@ -728,6 +849,28 @@ if (projectTabsContainer && projectTabHoverHighlight) {
 }
 
 switchTab('featured', false);
+
+async function syncBasaDownloads() {
+  try {
+    const res = await fetch('https://img.shields.io/pepy/dt/basa.json');
+    if (!res.ok) return;
+    const data = await res.json();
+    const raw = (data && (data.value || data.message)) ? String(data.value || data.message).trim() : '';
+    if (!raw) return;
+    const formatted = raw.replace(/([a-z])$/i, m => m.toUpperCase());
+    const basa = PROJECTS.find(p => p.id === 'basa');
+    if (basa && basa.tabs && basa.tabs.outcome && basa.tabs.outcome.metric) {
+      basa.tabs.outcome.metric.val = `<span class="basa-dl-count">${formatted}</span>+`;
+      basa.tabs.outcome.text = `Reached over ${formatted}+ PyPI downloads while earning a 100/100 Socket.dev supply-chain score across security, vulnerability, quality, maintenance, and license checks—backed by 90/90 passing tests (0.54s) and strict mypy typing.`;
+    }
+    document.querySelectorAll('.basa-dl-count').forEach(el => {
+      el.textContent = formatted;
+    });
+  } catch {
+    /* keep static fallback when offline */
+  }
+}
+syncBasaDownloads();
 
 window.addEventListener('resize', () => {
   const currentActive = document.querySelector('.tab-btn.active');

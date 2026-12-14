@@ -1668,6 +1668,60 @@ body.loading {
   transform: scale(0.98);
 }
 
+.detail-link.accent {
+  position: relative;
+  color: var(--ink-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 6px 10px;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.detail-link.accent::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 4px;
+  border-bottom: 1px dotted rgba(255, 255, 255, 0.38);
+  transition: opacity 0.22s ease;
+}
+
+.detail-link.accent::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 4px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.detail-link.accent:hover {
+  background: transparent;
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: none !important;
+}
+
+.detail-link.accent:hover::before {
+  opacity: 0;
+}
+
+.detail-link.accent:hover::after {
+  opacity: 0.85;
+  transform: scaleX(1);
+}
+
+.detail-link.accent:active {
+  transform: scale(0.98);
+}
+
 .detail-link.secondary {
   color: var(--ink-muted);
   background: var(--surface-1);
