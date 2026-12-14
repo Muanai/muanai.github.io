@@ -1275,69 +1275,11 @@ function toggleGroup(id) {
     });
   }
 
-  /* ══════════════════════════════════════
-     3. MOBILE SECTION BREADCRUMB
-  ══════════════════════════════════════ */
-  const breadcrumb = document.getElementById('section-breadcrumb');
-  const dotsEl = document.getElementById('breadcrumb-dots');
-  const labelEl = document.getElementById('breadcrumb-label');
-  const ALL_SECTIONS = [
-    { id: null, label: 'Home' },
-    { id: 'projects', label: 'Projects' },
-    { id: 'experience', label: 'Experience' },
-    { id: 'certifications', label: 'Certifications' },
-    { id: 'skills', label: 'Stack' },
-    { id: 'about', label: 'About' },
-  ];
-
-  /* Build dots */
-  ALL_SECTIONS.forEach((_, i) => {
-    const dot = document.createElement('span');
-    dot.className = 'breadcrumb-dot';
-    dotsEl.appendChild(dot);
-  });
-
-  const dots = dotsEl.querySelectorAll('.breadcrumb-dot');
-  let breadcrumbTimeout;
-  let lastActiveIdx = -1;
-
-  function showBreadcrumb() {
-    breadcrumb.classList.add('visible');
-    clearTimeout(breadcrumbTimeout);
-    breadcrumbTimeout = setTimeout(() => breadcrumb.classList.remove('visible'), 2000);
-  }
-
-  function updateBreadcrumb() {
-    if (window.innerWidth >= 769) return;
-
-    const winH = window.innerHeight;
-    let activeIdx = 0; /* default: Home */
-
-    for (let i = ALL_SECTIONS.length - 1; i >= 1; i--) {
-      const el = document.getElementById(ALL_SECTIONS[i].id);
-      if (!el) continue;
-      const top = el.getBoundingClientRect().top;
-      if (top <= winH * 0.5) { activeIdx = i; break; }
-    }
-
-    /* Show breadcrumb on section change */
-    if (activeIdx !== lastActiveIdx) {
-      lastActiveIdx = activeIdx;
-      labelEl.textContent = `${ALL_SECTIONS[activeIdx].label} (${activeIdx + 1}/${ALL_SECTIONS.length})`;
-      dots.forEach((d, i) => d.classList.toggle('active', i === activeIdx));
-      if (window.scrollY > 100) showBreadcrumb();
-    }
-  }
-
-  /* ── Combined scroll listener ── */
-  window.addEventListener('scroll', () => {
-    updateNavProgress();
-    updateBreadcrumb();
-  }, { passive: true });
+  /* ── Scroll listener ── */
+  window.addEventListener('scroll', updateNavProgress, { passive: true });
 
   /* Initial state */
   updateNavProgress();
-  updateBreadcrumb();
 
 })();
 
