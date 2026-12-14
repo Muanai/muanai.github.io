@@ -1057,46 +1057,6 @@ body:has(.nav-drawer.open) nav {
 }
 
 
-/* ── MOBILE SECTION BREADCRUMB ── */
-#section-breadcrumb {
-  display: none;
-  position: fixed;
-  bottom: 72px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 8000;
-  background: rgba(15, 16, 17, 0.92);
-  border: 1px solid rgba(var(--accent-rgb), 0.25);
-  border-radius: 999px;
-  padding: 6px 14px;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--ink-tertiary);
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-#section-breadcrumb.visible {
-  opacity: 1;
-}
-
-#section-breadcrumb .bc-accent {
-  color: rgba(var(--accent-rgb), 0.95);
-  font-weight: 600;
-}
-
-@media (max-width: 768px) {
-  #section-breadcrumb {
-    display: block;
-  }
-}
-
-
 #loader {
   position: fixed;
   inset: 0;
