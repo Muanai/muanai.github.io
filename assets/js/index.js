@@ -910,6 +910,26 @@ function syncExperienceDurations() {
 }
 syncExperienceDurations();
 
+document.querySelectorAll('.exp-project-ref').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const id = link.dataset.projectId;
+    const tab = link.dataset.projectTab || 'featured';
+    switchTab(tab, true);
+    if (id) {
+      selectProject(id);
+      const mobCard = document.querySelector(`.mobile-project-card[data-id="${id}"]`);
+      if (mobCard && !mobCard.classList.contains('open')) {
+        mobCard.classList.add('open');
+      }
+    }
+    const projectsSec = document.getElementById('projects');
+    if (projectsSec) {
+      projectsSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
 window.addEventListener('resize', () => {
   const currentActive = document.querySelector('.tab-btn.active');
   if (currentActive) updateTabIndicator(currentActive, false);

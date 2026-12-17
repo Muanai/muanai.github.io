@@ -2512,6 +2512,19 @@ body.loading {
   font-weight: 500;
 }
 
+.exp-project-ref {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 1px dotted rgba(255, 255, 255, 0.45);
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.exp-project-ref:hover {
+  color: #ffffff;
+  border-bottom-color: var(--accent);
+}
+
 /* Stack tags */
 .exp-stack {
   display: flex;
