@@ -872,44 +872,6 @@ async function syncBasaDownloads() {
 }
 syncBasaDownloads();
 
-function syncExperienceDurations() {
-  const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
-  const now = new Date();
-  const parsePart = (str) => {
-    const clean = str.trim().toLowerCase();
-    if (clean === 'present') return { y: now.getFullYear(), m: now.getMonth() };
-    const m = clean.match(/^([a-z]{3})\s+(\d{4})$/);
-    if (!m || MONTHS[m[1]] === undefined) return null;
-    return { y: parseInt(m[2], 10), m: MONTHS[m[1]] };
-  };
-  const formatDuration = (totalMonths) => {
-    if (totalMonths < 12) return `${totalMonths} ${totalMonths === 1 ? 'mo' : 'mos'}`;
-    const yrs = Math.floor(totalMonths / 12);
-    const mos = totalMonths % 12;
-    const yrStr = `${yrs} ${yrs === 1 ? 'yr' : 'yrs'}`;
-    return mos > 0 ? `${yrStr} ${mos} ${mos === 1 ? 'mo' : 'mos'}` : yrStr;
-  };
-
-  document.querySelectorAll('.exp-impact-card').forEach(card => {
-    const periodEl = card.querySelector('.exp-impact-period');
-    if (!periodEl) return;
-    const parts = periodEl.textContent.split(/[–-]/);
-    if (parts.length !== 2) return;
-    const start = parsePart(parts[0]);
-    const end = parsePart(parts[1]);
-    if (!start || !end) return;
-    const totalMonths = Math.max(1, (end.y - start.y) * 12 + (end.m - start.m) + 1);
-    const durText = formatDuration(totalMonths);
-
-    card.querySelectorAll('.exp-kv-val').forEach(valEl => {
-      if (/\b\d+\s*(?:yrs?|mos?)\b/i.test(valEl.textContent)) {
-        valEl.textContent = valEl.textContent.replace(/\d+\s*(?:yrs?(?:\s+\d+\s*mos?)?|mos?)/i, durText);
-      }
-    });
-  });
-}
-syncExperienceDurations();
-
 document.querySelectorAll('.exp-project-ref').forEach(link => {
   link.addEventListener('click', (e) => {
     e.preventDefault();
