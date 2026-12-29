@@ -51,7 +51,20 @@
   --accent-yellow-soft: rgba(255, 197, 51, 0.15);
 
   --font-display: 'Inter', 'Geist', -apple-system, system-ui, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, serif;
   --font-mono: 'JetBrains Mono', monospace;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 html {
@@ -3227,23 +3240,6 @@ body.loading {
   z-index: 1;
 }
 
-/* ── SPOTLIGHT EFFECT ── */
-.about-spotlight {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 50%),
-      rgba(var(--accent-rgb), 0.07) 0%,
-      transparent 70%);
-}
-
-.about-section:hover .about-spotlight {
-  opacity: 1;
-}
-
 /* ── LAYOUT ── */
 .about-grid {
   display: grid;
@@ -3468,248 +3464,135 @@ body.loading {
 }
 
 
+/* ── Living Footer: Boxless Garden Quote + Monochrome Dithered Ridgeline ── */
 .site-footer {
   position: relative;
-  background: var(--surface-1);
+  background: var(--canvas);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
-/* Footer spotlight — matches about section */
-.footer-spotlight {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-  background: radial-gradient(600px circle at var(--fx, 50%) var(--fy, 50%),
-      rgba(var(--accent-rgb), 0.06) 0%,
-      transparent 70%);
-}
-
-.site-footer:hover .footer-spotlight {
-  opacity: 1;
-}
-
-/* Gradient fade from canvas (about section) into surface-1 */
-.footer-fade {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 160px;
-  background: linear-gradient(to bottom, var(--canvas) 0%, transparent 100%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Ambient background text */
-.footer-ambient {
-  position: absolute;
-  bottom: -0.15em;
-  left: 50%;
-  transform: translateX(-50%);
-  font-family: var(--font-display);
-  font-size: clamp(72px, 12vw, 160px);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  white-space: nowrap;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.055);
-  user-select: none;
-  pointer-events: none;
-  z-index: 0;
-  line-height: 1;
-}
-
-/* Footer content layer */
 .footer-inner {
   position: relative;
-  z-index: 1;
+  z-index: 2;
+  width: 100%;
   max-width: 960px;
   margin: 0 auto;
-  padding: 80px 32px 48px;
+  padding: 56px 32px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0;
 }
 
-/* CTA block */
-.footer-cta {
-  text-align: center;
-  margin-bottom: 52px;
-}
-
-.footer-cta-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-tertiary);
-  margin-bottom: 16px;
-}
-
-.footer-cta-heading {
-  font-size: clamp(24px, 4vw, 38px);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-  margin-bottom: 10px;
-  line-height: 1.15;
-}
-
-.footer-cta-sub {
-  font-size: 15px;
-  color: var(--ink-subtle);
-  margin-bottom: 32px;
-  line-height: 1.6;
-}
-
-.footer-cta-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: #ffffff;
-  color: #090a0c;
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
-  padding: 11px 24px;
-  border-radius: 8px;
-  text-decoration: none;
-  transition: background 0.15s ease;
-  letter-spacing: -0.01em;
-  box-shadow: none !important;
-  outline: none !important;
-}
-
-.footer-cta-btn:hover {
-  background: #e4e4e7;
-}
-
-.footer-cta-btn:active {
-  background: #d4d4d8;
-}
-
-.footer-cta-btn svg {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
-}
-
-/* Divider */
-/* Social links row */
-.footer-links {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 32px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.footer-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--ink-subtle);
-  text-decoration: none;
-  padding: 6px 12px;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  transition: color 0.12s, border-color 0.12s, background 0.12s;
-  letter-spacing: -0.01em;
-}
-
-.footer-link:hover {
-  color: var(--ink);
-  border-color: var(--hairline);
-  background: var(--surface-2);
-}
-
-.footer-link svg {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-  opacity: 0.7;
-}
-
-.footer-link-sep {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--hairline-strong);
-  flex-shrink: 0;
-}
-
-/* Bottom bar */
-.footer-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.footer-garden {
   width: 100%;
-  gap: 16px;
-}
-
-.footer-copy {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--ink-tertiary);
-  letter-spacing: 0.02em;
-}
-
-.footer-status {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 11px;
+  flex-direction: column;
+  gap: 0;
+}
+
+.footer-garden-stage {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#fg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.footer-motto {
+  --motto-inset: 4px;
+  margin-top: 0.45rem;
+  padding-left: var(--motto-inset);
+  max-width: 32ch;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.3rem);
+  font-weight: 400;
+  letter-spacing: 0.005em;
   color: var(--ink-tertiary);
+  line-height: 1.4;
+  opacity: 0;
 }
 
-.footer-status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #3ecf8e;
-  flex-shrink: 0;
-  animation: pulse-green 2.4s ease-in-out infinite;
+.site-footer.is-visible .footer-motto {
+  animation: motto-in 1.6s ease-out 2.6s forwards;
 }
 
-@keyframes pulse-green {
+.footer-motto::before {
+  content: "";
+  display: block;
+  width: 34px;
+  height: 1px;
+  margin-bottom: 0.85rem;
+  background: linear-gradient(90deg, var(--hairline-strong) 0%, transparent 100%);
+}
 
-  0%,
-  100% {
+@keyframes motto-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
     opacity: 1;
-    box-shadow: 0 0 0 0 rgba(62, 207, 142, 0.4);
-  }
-
-  50% {
-    opacity: 0.7;
-    box-shadow: 0 0 0 4px rgba(62, 207, 142, 0);
+    transform: none;
   }
 }
 
-@media (max-width: 768px) {
+.rdf-scene {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: clamp(250px, 31vw, 350px);
+  margin-top: -40px;
+  overflow: hidden;
+  background: var(--canvas);
+}
+
+.rdf-scene canvas {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
+  max-width: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-footer.is-visible .footer-motto,
+  .footer-motto {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+@media (max-width: 640px) {
   .footer-inner {
-    padding: 64px 20px 40px;
+    padding: 36px 20px 0;
   }
 
-  .footer-ambient {
-    font-size: clamp(48px, 16vw, 80px);
+  .footer-garden-stage {
+    height: 224px;
   }
 
-  .footer-bottom {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+  .footer-motto {
+    margin-top: 0.25rem;
   }
 
-  .footer-links {
-    gap: 4px;
+  .rdf-scene {
+    height: clamp(185px, 44vw, 240px);
+    margin-top: -20px;
   }
 }
 

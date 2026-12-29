@@ -911,19 +911,6 @@ function toggleGroup(id) {
 
 
 (function () {
-  /* About spotlight */
-  const section = document.getElementById('about');
-  const spotlight = document.getElementById('about-spotlight');
-  if (section && spotlight) {
-    section.addEventListener('mousemove', (e) => {
-      const rect = section.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 100;
-      const y = ((e.clientY - rect.top) / rect.height) * 100;
-      spotlight.style.setProperty('--mx', x + '%');
-      spotlight.style.setProperty('--my', y + '%');
-    });
-  }
-
   /* Tab switcher */
   window.switchAboutTab = function (tab, btn) {
     document.querySelectorAll('.about-tab-btn').forEach(b => b.classList.remove('active'));
@@ -975,11 +962,6 @@ function toggleGroup(id) {
   /* ── About ── */
   document.querySelectorAll('.about-col').forEach((el, i) => tag(el, i + 1));
 
-  /* ── Footer ── */
-  tag(document.querySelector('.footer-cta'), 1);
-  tag(document.querySelector('.footer-links'), 2);
-  tag(document.querySelector('.footer-bottom'), 3);
-
   /* ── Intersection Observer ── */
   /* Standard observer — for normal-sized elements */
   const observer = new IntersectionObserver((entries) => {
@@ -1007,10 +989,8 @@ function toggleGroup(id) {
     rootMargin: '0px 0px 0px 0px',
   });
 
-  /* Assign sensitive observer to footer-bottom and footer-divider */
-  const sensitiveEls = new Set([
-    document.querySelector('.footer-bottom'),
-  ]);
+  /* Sensitive observer — for short/thin elements */
+  const sensitiveEls = new Set();
 
   const fadeEls = document.querySelectorAll('.anim-fade');
   let remaining = fadeEls.length;
@@ -1271,19 +1251,6 @@ function toggleGroup(id) {
 
 
 (function () {
-
-  /* Footer spotlight */
-  const footer = document.querySelector('.site-footer');
-  const footerSpotlight = document.getElementById('footer-spotlight');
-  if (footer && footerSpotlight) {
-    footer.addEventListener('mousemove', (e) => {
-      const rect = footer.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 100;
-      const y = ((e.clientY - rect.top) / rect.height) * 100;
-      footerSpotlight.style.setProperty('--fx', x + '%');
-      footerSpotlight.style.setProperty('--fy', y + '%');
-    });
-  }
 
   /* Hamburger / Drawer */
   const hamburger = document.getElementById('nav-hamburger');
