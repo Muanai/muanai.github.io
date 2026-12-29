@@ -4,7 +4,7 @@
       id: '01',
       word: 'learner',
       species: 'frangipani',
-      visitor: 'butterfly',
+      pattern: 'swallowtail',
       leafType: 'frond',
       accentType: 'bud',
       flower: '#ffd166',
@@ -13,13 +13,13 @@
       line: '#ff6b6b',
       core: '#07080a',
       accent: '#ffd166',
-      label: '01 learner · frangipani · butterfly'
+      label: '01 learner · frangipani · swallowtail'
     },
     {
       id: '02',
       word: 'builder',
       species: 'cosmos',
-      visitor: 'dragonfly',
+      pattern: 'morpho',
       leafType: 'lobed',
       accentType: 'stipule',
       flower: '#57c1ff',
@@ -28,13 +28,13 @@
       line: '#dff4ff',
       core: '#0c1d2b',
       accent: '#57c1ff',
-      label: '02 builder · cosmos · dragonfly'
+      label: '02 builder · cosmos · morpho'
     },
     {
       id: '03',
       word: 'contributor',
       species: 'rose',
-      visitor: 'bee',
+      pattern: 'monarch',
       leafType: 'roseLeaf',
       accentType: 'thorn',
       flower: '#ff5247',
@@ -43,7 +43,7 @@
       line: '#ffb4a8',
       core: '#07080a',
       accent: '#ff6161',
-      label: '03 contributor · rose · bee'
+      label: '03 contributor · rose · monarch'
     }
   ];
 
@@ -490,9 +490,9 @@
       l.endEls = E;
     }
 
-    // ---------- state machine (slow, unhurried coexisting visitors) ----------
-    visitorPal(visitor) {
-      return WORDS.find(w => w.visitor === visitor) || WORDS[0];
+    // ---------- state machine (slow, unhurried coexisting patterned butterflies) ----------
+    patternPal(pattern) {
+      return WORDS.find(w => w.pattern === pattern) || WORDS[0];
     }
     startWord(idx, now) {
       this.wordIdx = idx % WORDS.length;
@@ -559,9 +559,9 @@
     triggerNext() {
       this.jumpTo((this.wordIdx + 1) % WORDS.length);
     }
-    visitorSize(visitor) {
-      if (visitor === 'dragonfly') return Math.max(11.5, this.S * 0.105);
-      if (visitor === 'bee') return Math.max(9.5, this.S * 0.088);
+    butterflySize(pattern) {
+      if (pattern === 'monarch') return Math.max(10.8, this.S * 0.098);
+      if (pattern === 'morpho') return Math.max(10.0, this.S * 0.092);
       return Math.max(10.5, this.S * 0.095);
     }
     planRoam(v, now) {
@@ -570,43 +570,42 @@
       const goingRight = v.x < W * 0.5;
       v.exitX = goingRight ? W + 76 : -76;
       v.wps = [];
-      if (v.visitor === 'dragonfly') {
-        // Long level horizontal meadow/mist skims with mid-air hover pauses
-        const band = Math.random() < 0.72 ? (0.50 + Math.random() * 0.30) : (0.16 + Math.random() * 0.14);
+      if (v.pattern === 'morpho') {
+        // Long sweeping horizontal glides across lower meadow/mist sky
+        const band = Math.random() < 0.72 ? (0.48 + Math.random() * 0.28) : (0.18 + Math.random() * 0.14);
         const yBase = Math.max(34, Math.min(H - 42, H * band));
         const xs = goingRight ? [W * 0.28, W * 0.62, W * 0.82] : [W * 0.74, W * 0.42, W * 0.18];
         for (const wx of xs) {
           v.wps.push({
             x: wx + (Math.random() - 0.5) * W * 0.08,
-            y: Math.max(34, Math.min(H - 42, yBase + (Math.random() - 0.5) * 28)),
-            hoverMs: 1500 + Math.random() * 1100
+            y: Math.max(34, Math.min(H - 42, yBase + (Math.random() - 0.5) * 26)),
+            hoverMs: 900 + Math.random() * 900
           });
         }
-      } else if (v.visitor === 'bee') {
-        // Curved foraging loops across middle garden & blooms
-        const steps = 3;
+      } else if (v.pattern === 'monarch') {
+        // Mid-garden curved blossom-to-blossom path
         const xMin = Math.max(48, this.stageLeft);
         const xSpan = Math.max(220, this.stageW || W * 0.7);
-        for (let i = 0; i < steps; i++) {
+        for (let i = 0; i < 3; i++) {
           let tx, ty;
           if (this.perch.length && Math.random() < 0.65) {
             const p = this.perch[Math.floor(Math.random() * this.perch.length)];
             tx = p.x + (Math.random() - 0.5) * 26;
-            ty = Math.max(38, p.y - p.R * 0.75 + (Math.random() - 0.5) * 18);
+            ty = Math.max(38, p.y - p.R * 0.65 + (Math.random() - 0.5) * 18);
           } else {
             const u = goingRight ? (0.2 + i * 0.28) : (0.8 - i * 0.28);
             tx = Math.max(40, Math.min(W - 40, xMin + xSpan * u + (Math.random() - 0.5) * 60));
-            ty = Math.max(42, Math.min(H - 54, H * (0.28 + Math.random() * 0.42)));
+            ty = Math.max(40, Math.min(H - 54, H * (0.28 + Math.random() * 0.38)));
           }
-          v.wps.push({ x: tx, y: ty, hoverMs: 1400 + Math.random() * 1100 });
+          v.wps.push({ x: tx, y: ty, hoverMs: 1100 + Math.random() * 900 });
         }
       } else {
-        // Butterfly: high slow buoyant S-curve drift across upper sky
+        // Swallowtail: high buoyant S-curve drift across upper sky
         const xs = goingRight ? [W * 0.30, W * 0.68] : [W * 0.70, W * 0.32];
         for (const wx of xs) {
           v.wps.push({
             x: wx + (Math.random() - 0.5) * W * 0.08,
-            y: Math.max(34, Math.min(H * 0.58, H * (0.16 + Math.random() * 0.34))),
+            y: Math.max(34, Math.min(H * 0.56, H * (0.16 + Math.random() * 0.32))),
             hoverMs: 700 + Math.random() * 700
           });
         }
@@ -617,22 +616,22 @@
     }
     spawnAmbient(now) {
       if (this.reduced || !this.W || !this.H) return;
-      const present = new Set(this.visitors.map(v => v.visitor));
-      const heroSp = this.active().visitor;
-      let pool = WORDS.map(w => w.visitor).filter(sp => !present.has(sp));
-      if (!this.flySpawned && pool.some(sp => sp !== heroSp)) {
-        pool = pool.filter(sp => sp !== heroSp);
+      const present = new Set(this.visitors.map(v => v.pattern));
+      const heroPat = this.active().pattern;
+      let pool = WORDS.map(w => w.pattern).filter(pat => !present.has(pat));
+      if (!this.flySpawned && pool.some(pat => pat !== heroPat)) {
+        pool = pool.filter(pat => pat !== heroPat);
       }
       if (!pool.length) return;
-      const visitor = pool[Math.floor(Math.random() * pool.length)];
+      const pattern = pool[Math.floor(Math.random() * pool.length)];
       const fromLeft = Math.random() < 0.45;
       const startX = fromLeft ? -64 : this.W + 64;
       let startY;
-      if (visitor === 'dragonfly') startY = this.H * (0.50 + Math.random() * 0.30);
-      else if (visitor === 'bee') startY = this.H * (0.32 + Math.random() * 0.36);
-      else startY = this.H * (0.18 + Math.random() * 0.30);
+      if (pattern === 'morpho') startY = this.H * (0.48 + Math.random() * 0.28);
+      else if (pattern === 'monarch') startY = this.H * (0.30 + Math.random() * 0.34);
+      else startY = this.H * (0.18 + Math.random() * 0.28);
       const v = {
-        visitor,
+        pattern,
         role: 'ambient',
         st: 'roam',
         pid: null,
@@ -640,13 +639,12 @@
         y: Math.max(34, Math.min(this.H - 42, startY)),
         vx: fromLeft ? 0.05 : -0.05,
         vy: 0,
-        dir: fromLeft ? 1 : -1,
         ang: 0,
         open: 0.75,
         t0: now,
         ph: Math.random() * 6,
         seed: Math.random() * 100,
-        sz: this.visitorSize(visitor),
+        sz: this.butterflySize(pattern),
         entered: false
       };
       this.planRoam(v, now);
@@ -656,26 +654,25 @@
       if (this.phase === 'sweeping') return;
       this.phase = 'sweeping';
       this.phaseStart = now;
-      const visitor = this.active().visitor || 'butterfly';
+      const pattern = this.active().pattern || 'swallowtail';
       let hero = this.visitors.find(v => v.role === 'hero' && v.st !== 'sweep')
-        || this.visitors.find(v => v.visitor === visitor && v.st !== 'sweep');
+        || this.visitors.find(v => v.pattern === pattern && v.st !== 'sweep');
       if (!hero) {
         const baseY = Math.max(44, Math.min(this.H - 80, this.wordY - this.S * 0.68));
         hero = {
-          visitor,
+          pattern,
           role: 'hero',
           x: this.W + 64,
           y: Math.max(36, Math.min(this.H - 80, this.wordY - this.S * 0.82)),
           vx: -0.14,
           vy: 0,
-          dir: -1,
-          ang: visitor === 'dragonfly' ? -0.06 : visitor === 'bee' ? -0.10 : -0.18,
+          ang: -0.18,
           open: 0.7,
           st: 'sweep',
           t0: now,
           ph: 0,
           seed: Math.random() * 100,
-          sz: this.visitorSize(visitor),
+          sz: this.butterflySize(pattern),
           pid: null,
           sweepBaseY: baseY,
           entered: false
@@ -686,7 +683,6 @@
         hero.st = 'sweep';
         hero.pid = null;
         hero.t0 = now;
-        hero.dir = -1;
         hero.sweepBaseY = hero.y;
       }
     }
@@ -694,9 +690,9 @@
       if (!this.perch.length) return;
       let best = this.perch[0];
       for (const p of this.perch) if (p.y < best.y) best = p;
-      const visitor = this.active().visitor || 'butterfly';
+      const pattern = this.active().pattern || 'swallowtail';
       const now = performance.now();
-      let v = this.visitors.find(item => item.visitor === visitor && item.st !== 'sweep');
+      let v = this.visitors.find(item => item.pattern === pattern && item.st !== 'sweep');
       if (v) {
         v.role = 'hero';
         v.st = 'fly';
@@ -705,21 +701,20 @@
         return;
       }
       this.visitors.push({
-        visitor,
+        pattern,
         role: 'hero',
         x: this.W + 64,
         y: Math.max(36, Math.min(this.H - 80, best.y - 64)),
         vx: -0.08,
         vy: 0,
-        dir: -1,
-        ang: -0.12,
+        ang: -0.14,
         open: 0.7,
         st: 'fly',
         pid: best.id,
         t0: now,
         ph: Math.random() * 6,
         seed: Math.random() * 100,
-        sz: this.visitorSize(visitor),
+        sz: this.butterflySize(pattern),
         entered: false
       });
     }
@@ -1087,20 +1082,16 @@
       else if (pal.species === 'rose') this.rose(B, cx, cy, R, rot, e, a, tl, pal);
       else this.frangipani(B, cx, cy, R, rot, e, a, tl, pal);
     }
-    drawVisitor(B, f) {
-      const pal = this.visitorPal(f.visitor);
-      if (f.visitor === 'dragonfly') this.drawDragonfly(B, f.x, f.y, f.sz, f.ang, f.open, pal, f.dir);
-      else if (f.visitor === 'bee') this.drawBee(B, f.x, f.y, f.sz, f.ang, f.open, pal, f.dir);
-      else this.drawButterfly(B, f.x, f.y, f.sz, f.ang, f.open, pal);
-    }
-    drawButterfly(B, x, y, s, ang, o, pal) {
+    drawButterfly(B, f) {
+      const { x, y, sz: s, ang, open: o, pattern } = f;
+      const pal = this.patternPal(pattern);
       const ca = Math.cos(ang), sa = Math.sin(ang);
       const T = (px, py) => [x + (px * ca - py * sa) * s, y + (px * sa + py * ca) * s];
-      const wing = (cx, cy, rx, ry, a, side, tail) => {
+      const wing = (cx, cy, rx, ry, a, side, tail, scall) => {
         const pts = [], c = Math.cos(a), sn = Math.sin(a);
         for (let k = 0; k < 22; k++) {
           const th = k / 22 * Math.PI * 2;
-          let r = 1 + 0.08 * Math.sin(th * 3);
+          let r = 1 + (scall || 0.08) * Math.sin(th * (scall ? 5 : 3));
           if (tail) {
             const d = Math.abs(Math.sin((th - Math.PI * 0.62) * 0.5));
             if (d < 0.22) r += (1 - d / 0.22) * 0.55;
@@ -1110,14 +1101,46 @@
         }
         return pts;
       };
-      for (const sd of [-1, 1]) {
-        B.fill(wing(0.46, 0.3, 0.37, 0.32, 0.52, sd, true), COLORS.text);
-        B.fill(wing(0.56, -0.32, 0.58, 0.38, -0.55, sd, false), COLORS.text);
-        if (o > 0.35) {
-          B.fill(wing(0.66, -0.4, 0.14, 0.12, 0, sd, false), pal.flower);
-          B.fill(wing(0.66, -0.4, 0.065, 0.055, 0, sd, false), pal.line);
+
+      if (pattern === 'morpho') {
+        // Rounded sky-morpho: pale ice margins enclosing bright sky-blue inner wing fields
+        for (const sd of [-1, 1]) {
+          B.fill(wing(0.46, 0.28, 0.40, 0.34, 0.45, sd, false, 0.04), pal.line);
+          B.fill(wing(0.56, -0.30, 0.60, 0.42, -0.50, sd, false, 0.04), pal.line);
+          B.fill(wing(0.40, 0.26, 0.28, 0.23, 0.45, sd, false, 0.04), pal.flower);
+          B.fill(wing(0.48, -0.26, 0.43, 0.29, -0.50, sd, false, 0.04), pal.flower);
+          if (o > 0.35) {
+            B.fill(wing(0.84, -0.44, 0.055, 0.05, 0, sd, false, 0.02), pal.core);
+            B.fill(wing(0.68, 0.38, 0.045, 0.045, 0, sd, false, 0.02), pal.core);
+          }
+        }
+      } else if (pattern === 'monarch') {
+        // Angled crimson monarch: warm crimson-coral wings with blush bands & delicate dark veins
+        for (const sd of [-1, 1]) {
+          B.fill(wing(0.45, 0.30, 0.36, 0.32, 0.56, sd, false, 0.07), pal.flower);
+          B.fill(wing(0.58, -0.34, 0.62, 0.37, -0.60, sd, false, 0.07), pal.flower);
+          B.fill(wing(0.42, 0.28, 0.20, 0.16, 0.56, sd, false, 0.04), pal.line);
+          B.fill(wing(0.50, -0.28, 0.34, 0.19, -0.60, sd, false, 0.04), pal.line);
+          if (o > 0.35) {
+            const wSp = 0.12 + 0.88 * o;
+            const lwV = Math.max(0.55, s * 0.032);
+            B.stroke([T(sd * 0.14 * wSp, -0.14), T(sd * 0.86 * wSp, -0.50)], '#07080a', lwV);
+            B.stroke([T(sd * 0.14 * wSp, 0.10), T(sd * 0.68 * wSp, 0.40)], '#07080a', lwV);
+            B.fill(wing(0.86, -0.48, 0.05, 0.045, 0, sd, false, 0.02), COLORS.text);
+          }
+        }
+      } else {
+        // Swallowtail: ivory-white wings with hindwing tails and gold/coral eyespots
+        for (const sd of [-1, 1]) {
+          B.fill(wing(0.46, 0.3, 0.37, 0.32, 0.52, sd, true, 0.08), COLORS.text);
+          B.fill(wing(0.56, -0.32, 0.58, 0.38, -0.55, sd, false, 0.08), COLORS.text);
+          if (o > 0.35) {
+            B.fill(wing(0.66, -0.4, 0.14, 0.12, 0, sd, false, 0.04), pal.flower);
+            B.fill(wing(0.66, -0.4, 0.065, 0.055, 0, sd, false, 0.04), pal.line);
+          }
         }
       }
+
       const body = [];
       for (let k = 0; k < 18; k++) {
         const th = k / 18 * Math.PI * 2;
@@ -1127,126 +1150,6 @@
       const lw = Math.max(0.8, s * 0.05);
       B.stroke([T(0, -0.42), T(-0.14, -0.74), T(-0.25, -0.88)], pal.stem, lw);
       B.stroke([T(0, -0.42), T(0.14, -0.74), T(0.25, -0.88)], pal.stem, lw);
-    }
-    drawDragonfly(B, x, y, s, ang, o, pal, dir = -1) {
-      const ca = Math.cos(ang), sa = Math.sin(ang), flip = dir > 0 ? -1 : 1;
-      const T = (px, py) => {
-        const qx = px * flip;
-        return [x + (qx * ca - py * sa) * s, y + (qx * sa + py * ca) * s];
-      };
-      const spread = 0.32 + 0.68 * o;
-      const wingPoly = (ox, oy, len, wid, baseAng) => {
-        const a = baseAng * spread, c = Math.cos(a), sn = Math.sin(a), pts = [];
-        for (let k = 0; k < 18; k++) {
-          const th = k / 18 * Math.PI * 2;
-          const u = 0.5 + 0.5 * Math.cos(th);
-          const v = Math.sin(th) * wid * Math.pow(Math.sin(Math.PI * Math.min(1, u * 0.94 + 0.03)), 0.72);
-          const lx = u * len, ly = v;
-          pts.push(T(ox + lx * c - ly * sn, oy + lx * sn + ly * c));
-        }
-        return pts;
-      };
-      const lw = Math.max(0.7, s * 0.042);
-      // 4 narrow gossamer wings angling up and back
-      const wings = [
-        [-0.22, -0.06, 1.18, 0.14, -0.78],
-        [-0.22, -0.06, 1.08, 0.13, -1.16],
-        [-0.08, -0.05, 1.0, 0.125, -0.52],
-        [-0.08, -0.05, 0.9, 0.115, -0.92]
-      ];
-      for (const w of wings) {
-        B.fill(wingPoly(w[0], w[1], w[2], w[3], w[4]), 'rgba(223, 244, 255, 0.78)');
-        const a = w[4] * spread;
-        B.stroke([T(w[0], w[1]), T(w[0] + Math.cos(a) * w[2] * 0.92, w[1] + Math.sin(a) * w[2] * 0.92)], pal.flower, lw * 0.75);
-      }
-      // slender tapered abdomen extending right (+x)
-      const abd = [
-        T(-0.1, -0.05), T(0.32, -0.02), T(0.78, 0.06), T(1.25, 0.18),
-        T(1.22, 0.23), T(0.74, 0.14), T(0.28, 0.08), T(-0.1, 0.09)
-      ];
-      B.fill(abd, pal.stem);
-      // dorsal segment ticks
-      for (const u of [0.18, 0.42, 0.66, 0.9]) {
-        const px = -0.1 + u * 1.32, py = 0.01 + u * u * 0.17;
-        B.stroke([T(px, py - 0.03), T(px + 0.04, py + 0.05)], pal.flower, lw * 0.9);
-      }
-      // rounded thorax
-      const thorax = [];
-      for (let k = 0; k < 14; k++) {
-        const th = k / 14 * Math.PI * 2;
-        thorax.push(T(-0.22 + Math.cos(th) * 0.19, Math.sin(th) * 0.13));
-      }
-      B.fill(thorax, pal.stem);
-      // head with two compound eyes facing left (-x)
-      const head = [];
-      for (let k = 0; k < 12; k++) {
-        const th = k / 12 * Math.PI * 2;
-        head.push(T(-0.48 + Math.cos(th) * 0.11, -0.02 + Math.sin(th) * 0.11));
-      }
-      B.fill(head, pal.stem);
-      for (const ey of [-0.075, 0.035]) {
-        const eye = [];
-        for (let k = 0; k < 8; k++) {
-          const th = k / 8 * Math.PI * 2;
-          eye.push(T(-0.51 + Math.cos(th) * 0.045, ey + Math.sin(th) * 0.042));
-        }
-        B.fill(eye, '#dff4ff');
-      }
-    }
-    drawBee(B, x, y, s, ang, o, pal, dir = -1) {
-      const ca = Math.cos(ang), sa = Math.sin(ang), flip = dir > 0 ? -1 : 1;
-      const T = (px, py) => {
-        const qx = px * flip;
-        return [x + (qx * ca - py * sa) * s, y + (qx * sa + py * ca) * s];
-      };
-      const lw = Math.max(0.75, s * 0.045);
-      // pair of small translucent fluttering oval wings above thorax
-      const lift = 0.28 + 0.72 * o;
-      for (const [wx, wy, rx, ry, wa] of [[-0.08, -0.34, 0.34, 0.18, -0.45], [0.06, -0.32, 0.28, 0.15, -0.82]]) {
-        const pts = [], c = Math.cos(wa * lift), sn = Math.sin(wa * lift);
-        for (let k = 0; k < 14; k++) {
-          const th = k / 14 * Math.PI * 2;
-          const lx = Math.cos(th) * rx, ly = Math.sin(th) * ry * (0.35 + 0.65 * o);
-          pts.push(T(wx + lx * c - ly * sn, wy + 0.16 * (1 - lift) + lx * sn + ly * c));
-        }
-        B.fill(pts, 'rgba(244, 244, 246, 0.82)');
-        B.stroke([...pts, pts[0]], pal.line, lw * 0.65);
-      }
-      // tiny tapered stinger tip facing right (+x)
-      B.fill([T(0.48, 0.0), T(0.62, 0.05), T(0.48, 0.1)], '#12141a');
-      // plump oval furry body in warm pale gold
-      const body = [];
-      for (let k = 0; k < 20; k++) {
-        const th = k / 20 * Math.PI * 2;
-        body.push(T(Math.cos(th) * 0.56, Math.sin(th) * 0.36));
-      }
-      B.fill(body, '#f5cf76');
-      // 2 curved dark charcoal stripe bands across abdomen/thorax
-      for (const sx of [-0.08, 0.22]) {
-        const hh = Math.sqrt(Math.max(0.05, 1 - (sx / 0.56) * (sx / 0.56))) * 0.35;
-        B.stroke([
-          T(sx + 0.03, -hh),
-          T(sx - 0.04, 0),
-          T(sx + 0.03, hh)
-        ], '#12141a', Math.max(1.4, s * 0.135));
-      }
-      // subtle pollen dot tucked under thorax
-      const pol = [];
-      for (let k = 0; k < 8; k++) {
-        const th = k / 8 * Math.PI * 2;
-        pol.push(T(-0.18 + Math.cos(th) * 0.08, 0.32 + Math.sin(th) * 0.075));
-      }
-      B.fill(pol, '#ffd166');
-      // dark rounded head facing left (-x)
-      const head = [];
-      for (let k = 0; k < 14; k++) {
-        const th = k / 14 * Math.PI * 2;
-        head.push(T(-0.48 + Math.cos(th) * 0.2, -0.02 + Math.sin(th) * 0.2));
-      }
-      B.fill(head, '#12141a');
-      // two short curved antennae in soft coral
-      B.stroke([T(-0.56, -0.17), T(-0.7, -0.34), T(-0.78, -0.38)], pal.line, lw * 0.85);
-      B.stroke([T(-0.52, -0.2), T(-0.62, -0.4), T(-0.7, -0.46)], pal.line, lw * 0.85);
     }
 
     backendFill(p, col) {
@@ -1345,14 +1248,14 @@
           }
         }
 
-        // Staggered ambient coexistence: invite absent visitors even before their word blooms
+        // Staggered ambient coexistence: invite absent butterfly patterns even before their word blooms
         if (now >= this.nextAmbientAt && this.visitors.length < 3) {
           this.spawnAmbient(now);
           this.nextAmbientAt = now + 2600 + Math.random() * 2400;
         }
       }
 
-      // Step all active visitors (hero sweeper/percher + coexisting roamers)
+      // Step all coexisting butterflies (hero sweeper/percher + ambient roamers)
       const byId = {};
       for (const p of this.perch) byId[p.id] = p;
 
@@ -1368,30 +1271,16 @@
           if (v.x > rightEdge + 40) {
             spd = 0.155 * this.eo(t / 0.55);
           } else if (v.x >= leftEdge - 36) {
-            const baseSweep = v.visitor === 'dragonfly' ? 0.12 : v.visitor === 'bee' ? 0.108 : 0.098;
-            spd = 0.032 + (baseSweep - 0.032) * this.eo(t / 0.6);
+            spd = 0.032 + 0.072 * this.eo(t / 0.6);
           } else {
             spd = 0.145;
           }
           v.x -= spd * dt;
-          v.dir = -1;
           const ramp = this.eo(t / 0.7);
-          let targetY, targetAng;
-          if (v.visitor === 'dragonfly') {
-            targetY = v.sweepBaseY + Math.sin(t * 2.2 + seed) * 5 - ramp * 5;
-            targetAng = -0.06;
-            v.open = 0.45 + 0.55 * Math.abs(Math.cos(t * 17 + seed));
-          } else if (v.visitor === 'bee') {
-            targetY = v.sweepBaseY + Math.sin(t * 4.2 + seed) * 8 + Math.sin(t * 9 + seed) * 1.2 - ramp * 5;
-            targetAng = -0.10;
-            v.open = 0.35 + 0.65 * Math.abs(Math.cos(t * 24 + seed));
-          } else {
-            targetY = v.sweepBaseY + Math.sin(t * 2.6 + seed) * 11 - ramp * 8 + Math.sin(t * 7.5 + seed) * 0.35;
-            targetAng = -0.20;
-            v.open = 0.28 + 0.72 * Math.abs(Math.cos(t * 7.5 + seed));
-          }
+          const targetY = v.sweepBaseY + Math.sin(t * 2.6 + seed) * 11 - ramp * 8 + Math.sin(t * 7.5 + seed) * 0.35;
           v.y = Math.max(28, Math.min(this.H - 36, targetY));
-          v.ang += (targetAng - v.ang) * 0.07;
+          v.ang += (-0.20 - v.ang) * 0.07;
+          v.open = 0.28 + 0.72 * Math.abs(Math.cos(t * 7.5 + seed));
           for (const l of this.letters) {
             if (!l.dead && v.x <= l.tx + this.S * 0.12) {
               l.dead = now;
@@ -1410,30 +1299,15 @@
             v.pid = null;
             this.planRoam(v, now);
           } else {
-            let tx = target.x + target.R * 0.05;
-            let ty = target.y - target.R * 0.55;
-            if (v.visitor === 'dragonfly') {
-              ty = target.y - target.R * 0.58;
-            } else if (v.visitor === 'bee') {
-              tx = target.x + Math.cos(now * 0.0024 + seed) * 4;
-              ty = target.y - target.R * 0.65 + Math.sin(now * 0.0042 + seed) * 4;
-            }
+            const tx = target.x + target.R * 0.05;
+            const ty = target.y - target.R * 0.55;
             if (v.st === 'sit') {
               v.x += (tx - v.x) * 0.14;
               v.y += (ty - v.y) * 0.14;
               v.ph += dt * 0.0024;
-              if (v.visitor === 'dragonfly') {
-                v.ang *= 0.88;
-                const flick = Math.sin(now * 0.001 + seed) > 0.88;
-                v.open = flick ? 0.55 + 0.45 * Math.abs(Math.cos(now * 0.02 + seed)) : 0.78 + 0.08 * Math.sin(v.ph);
-              } else if (v.visitor === 'bee') {
-                v.ang += (Math.sin(now * 0.003 + seed) * 0.06 - v.ang) * 0.1;
-                v.open = 0.35 + 0.65 * Math.abs(Math.cos(now * 0.024 + seed));
-              } else {
-                v.ang *= 0.88;
-                const flutter = Math.sin(now * 0.0007 + seed) > 0.84;
-                v.open = flutter ? 0.25 + 0.75 * Math.abs(Math.cos(now * 0.0075 + seed)) : 0.32 + 0.16 * Math.sin(v.ph);
-              }
+              v.ang *= 0.88;
+              const flutter = Math.sin(now * 0.0007 + seed) > 0.84;
+              v.open = flutter ? 0.25 + 0.75 * Math.abs(Math.cos(now * 0.0075 + seed)) : 0.32 + 0.16 * Math.sin(v.ph);
             } else {
               const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy) || 1;
               const sp = Math.min(0.14, 0.032 + d * 0.00055);
@@ -1442,21 +1316,9 @@
               v.vx += ((dx / d * sp + wob) - v.vx) * 0.045 * dt / 16;
               v.vy += ((dy / d * sp + flut) - v.vy) * 0.045 * dt / 16;
               v.x += v.vx * dt;
-              const bob = v.visitor === 'bee' ? Math.sin(t * 8.5 + seed) * 0.4 : Math.sin(t * 6.5 + seed) * 0.22;
-              v.y += v.vy * dt + bob;
-              if (Math.abs(v.vx) > 0.01) v.dir = v.vx > 0 ? 1 : -1;
-              if (v.visitor === 'butterfly') {
-                v.ang += (Math.max(-0.4, Math.min(0.4, v.vx * 2.2)) - v.ang) * 0.08;
-                v.open = 0.28 + 0.72 * Math.abs(Math.cos(t * 7.5 + seed));
-              } else {
-                const rawAng = v.dir < 0
-                  ? -Math.atan2(v.vy, Math.max(0.02, -v.vx)) * 0.65
-                  : Math.atan2(v.vy, Math.max(0.02, v.vx)) * 0.65;
-                v.ang += (Math.max(-0.34, Math.min(0.34, rawAng)) - v.ang) * 0.1;
-                v.open = v.visitor === 'dragonfly'
-                  ? 0.45 + 0.55 * Math.abs(Math.cos(t * 17 + seed))
-                  : 0.35 + 0.65 * Math.abs(Math.cos(t * 24 + seed));
-              }
+              v.y += v.vy * dt + Math.sin(t * 6.5 + seed) * 0.22;
+              v.ang += (Math.max(-0.4, Math.min(0.4, v.vx * 2.2)) - v.ang) * 0.08;
+              v.open = 0.28 + 0.72 * Math.abs(Math.cos(t * 7.5 + seed));
               if (d < 6) { v.st = 'sit'; v.ph = 0; }
             }
             v.y = Math.max(28, Math.min(this.H - 36, v.y));
@@ -1464,37 +1326,17 @@
           return true;
         }
 
-        // Ambient coexisting paths: distinct slow trajectory per species
+        // Ambient coexisting paths: distinct slow trajectory per butterfly pattern
         if (v.st === 'roam') {
           const wp = v.wps && v.wps[v.wpIdx];
           if (!wp) {
             v.st = 'leave';
           } else if (v.dwellUntil > 0) {
-            // Hovering/foraging dwell at waypoint
-            if (v.visitor === 'dragonfly') {
-              v.vx *= 0.88; v.vy *= 0.88;
-              v.x += v.vx * dt;
-              v.y += v.vy * dt + Math.sin(now * 0.003 + seed) * 0.08;
-              v.ang *= 0.9;
-              v.open = 0.76 + 0.14 * Math.sin(now * 0.014 + seed);
-            } else if (v.visitor === 'bee') {
-              const ox = wp.x + Math.cos(now * 0.0022 + seed) * 14;
-              const oy = wp.y + Math.sin(now * 0.0034 + seed) * 8;
-              const dx = ox - v.x, dy = oy - v.y;
-              v.vx += (dx * 0.003 - v.vx) * 0.08;
-              v.vy += (dy * 0.003 - v.vy) * 0.08;
-              v.x += v.vx * dt;
-              v.y += v.vy * dt;
-              if (Math.abs(v.vx) > 0.008) v.dir = v.vx > 0 ? 1 : -1;
-              v.ang += (Math.sin(now * 0.003 + seed) * 0.08 - v.ang) * 0.1;
-              v.open = 0.35 + 0.65 * Math.abs(Math.cos(now * 0.025 + seed));
-            } else {
-              v.vx *= 0.92; v.vy *= 0.92;
-              v.x += v.vx * dt;
-              v.y += v.vy * dt + Math.sin(now * 0.0025 + seed) * 0.12;
-              v.ang *= 0.92;
-              v.open = 0.35 + 0.65 * Math.abs(Math.cos(now * 0.0065 + seed));
-            }
+            v.vx *= 0.92; v.vy *= 0.92;
+            v.x += v.vx * dt;
+            v.y += v.vy * dt + Math.sin(now * 0.0025 + seed) * 0.12;
+            v.ang *= 0.92;
+            v.open = 0.35 + 0.65 * Math.abs(Math.cos(now * 0.0065 + seed));
             if (now >= v.dwellUntil) {
               v.dwellUntil = 0;
               v.wpIdx++;
@@ -1504,16 +1346,16 @@
             const dx = wp.x - v.x, dy = wp.y - v.y, d = Math.hypot(dx, dy) || 1;
             const nx = dx / d, ny = dy / d;
             let sp, swirlX = 0, swirlY = 0;
-            if (v.visitor === 'dragonfly') {
-              sp = Math.min(0.095, 0.036 + d * 0.00032);
-              swirlY = Math.sin(t * 1.4 + seed) * 0.012;
-              v.open = 0.45 + 0.55 * Math.abs(Math.cos(t * 16 + seed));
-            } else if (v.visitor === 'bee') {
-              sp = Math.min(0.068, 0.028 + d * 0.00028);
-              const sw = Math.sin(t * 2.1 + seed) * 0.024;
+            if (v.pattern === 'morpho') {
+              sp = Math.min(0.082, 0.032 + d * 0.00028);
+              swirlY = Math.sin(t * 1.15 + seed) * 0.015;
+              v.open = 0.30 + 0.70 * Math.abs(Math.cos(t * 5.2 + seed));
+            } else if (v.pattern === 'monarch') {
+              sp = Math.min(0.068, 0.028 + d * 0.00025);
+              const sw = Math.sin(t * 1.8 + seed) * 0.02;
               swirlX = -ny * sw;
-              swirlY = nx * sw + Math.sin(t * 4.5 + seed) * 0.01;
-              v.open = 0.35 + 0.65 * Math.abs(Math.cos(t * 23 + seed));
+              swirlY = nx * sw + Math.sin(t * 2.8 + seed) * 0.01;
+              v.open = 0.28 + 0.72 * Math.abs(Math.cos(t * 6.0 + seed));
             } else {
               sp = Math.min(0.062, 0.026 + d * 0.00022);
               swirlY = Math.sin(t * 1.35 + seed) * 0.026;
@@ -1523,16 +1365,8 @@
             v.vy += ((ny * sp + swirlY) - v.vy) * 0.04 * dt / 16;
             v.x += v.vx * dt;
             v.y += v.vy * dt;
-            if (Math.abs(v.vx) > 0.008) v.dir = v.vx > 0 ? 1 : -1;
-            if (v.visitor === 'butterfly') {
-              v.ang += (Math.max(-0.36, Math.min(0.36, v.vx * 2.4)) - v.ang) * 0.07;
-            } else {
-              const rawAng = v.dir < 0
-                ? -Math.atan2(v.vy, Math.max(0.02, -v.vx)) * 0.65
-                : Math.atan2(v.vy, Math.max(0.02, v.vx)) * 0.65;
-              v.ang += (Math.max(-0.32, Math.min(0.32, rawAng)) - v.ang) * 0.09;
-            }
-            if (d < 18) v.dwellUntil = now + (wp.hoverMs || 1200);
+            v.ang += (Math.max(-0.36, Math.min(0.36, v.vx * 2.4)) - v.ang) * 0.07;
+            if (d < 18) v.dwellUntil = now + (wp.hoverMs || 1000);
           }
           v.y = Math.max(28, Math.min(this.H - 36, v.y));
           return true;
@@ -1542,23 +1376,14 @@
         const ex = v.exitX != null ? v.exitX : -76;
         const dx = ex - v.x;
         const dirOut = dx >= 0 ? 1 : -1;
-        const spOut = v.visitor === 'dragonfly' ? 0.088 : v.visitor === 'bee' ? 0.068 : 0.062;
+        const spOut = v.pattern === 'morpho' ? 0.076 : 0.062;
         const driftY = Math.sin(t * 1.8 + seed) * 0.018;
         v.vx += (dirOut * spOut - v.vx) * 0.04 * dt / 16;
         v.vy += (driftY - v.vy) * 0.04 * dt / 16;
         v.x += v.vx * dt;
         v.y = Math.max(28, Math.min(this.H - 36, v.y + v.vy * dt));
-        v.dir = dirOut;
-        if (v.visitor === 'butterfly') {
-          v.ang += (Math.max(-0.36, Math.min(0.36, v.vx * 2.4)) - v.ang) * 0.07;
-          v.open = 0.28 + 0.72 * Math.abs(Math.cos(t * 5.2 + seed));
-        } else if (v.visitor === 'dragonfly') {
-          v.ang *= 0.9;
-          v.open = 0.45 + 0.55 * Math.abs(Math.cos(t * 16 + seed));
-        } else {
-          v.ang *= 0.9;
-          v.open = 0.35 + 0.65 * Math.abs(Math.cos(t * 23 + seed));
-        }
+        v.ang += (Math.max(-0.36, Math.min(0.36, v.vx * 2.4)) - v.ang) * 0.07;
+        v.open = 0.28 + 0.72 * Math.abs(Math.cos(t * 5.2 + seed));
         return !v.entered || (v.x > -82 && v.x < this.W + 82);
       });
 
@@ -1772,9 +1597,9 @@
         }
       }
 
-      // Coexisting illustrated garden visitors (butterfly, dragonfly, bee)
+      // Coexisting patterned butterflies (swallowtail, morpho, monarch)
       for (const v of this.visitors) {
-        this.drawVisitor(B, v);
+        this.drawButterfly(B, v);
       }
     }
   }
