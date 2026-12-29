@@ -3554,7 +3554,7 @@ body.loading {
   z-index: 1;
   width: 100%;
   height: clamp(250px, 31vw, 350px);
-  margin-top: -40px;
+  margin-top: -28px;
   overflow: hidden;
   background: var(--canvas);
 }
@@ -3577,9 +3577,9 @@ body.loading {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 684px) {
   .footer-inner {
-    padding: 36px 20px 0;
+    padding: 16px 20px 0;
   }
 
   .footer-garden-stage {
@@ -3591,8 +3591,8 @@ body.loading {
   }
 
   .rdf-scene {
-    height: clamp(185px, 44vw, 240px);
-    margin-top: -20px;
+    height: clamp(210px, 50vw, 255px);
+    margin-top: -16px;
   }
 }
 

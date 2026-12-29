@@ -1854,23 +1854,23 @@
     const k = layers > 1 ? i / (layers - 1) : 1;
     const n = cols + margin * 2;
     const out = new Float32Array(n);
-    const base = rows * (0.4 + 0.64 * Math.pow(k, 1.4));
-    const amp = rows * (0.19 + 0.23 * k);
-    const freq = 6 - 3.8 * k;
-    const flankL = rows * 0.46 * k * k * k * (0.55 + 0.6 * rdfHash(i, 11, seed));
-    const flankR = rows * 0.46 * k * k * k * (0.55 + 0.6 * rdfHash(i, 13, seed));
-    const ceil = rows * 0.24;
-    const tilt = (rdfHash(i, 7, seed) - 0.5) * rows * 0.32 * (0.4 + k);
+    const base = rows * (0.42 + 0.60 * Math.pow(k, 1.38));
+    const amp = rows * (0.21 + 0.22 * k);
+    const freq = 6.0 - 3.6 * k;
+    const flankL = rows * 0.44 * k * k * k * (0.55 + 0.6 * rdfHash(i, 11, seed));
+    const flankR = rows * 0.44 * k * k * k * (0.55 + 0.6 * rdfHash(i, 13, seed));
+    const ceil = rows * 0.17;
+    const tilt = (rdfHash(i, 7, seed) - 0.5) * rows * 0.30 * (0.4 + k);
     const s = (seed | 0) * 13 + i * 101;
     for (let x = 0; x < n; x++) {
       const u = (x - margin) / cols;
       const r1 = 1 - Math.abs(rdfNoise(u * freq + i * 3.7, 0.5, s) * 2 - 1);
       const r2 = 1 - Math.abs(rdfNoise(u * freq * 2.3, 3.5, s + 1) * 2 - 1);
       const f = rdfFbm(u * freq * 4.1, 9.5, s + 2, 3);
-      const h = r1 * r1 * 0.62 + r2 * 0.24 + f * 0.14;
+      const h = r1 * r1 * 0.60 + r2 * 0.25 + f * 0.15;
       const e = Math.min(1.2, Math.abs(u * 2 - 1));
       const y = base - h * amp + tilt * (u - 0.5) * 2 - (u < 0.5 ? flankL : flankR) * e * e * Math.sqrt(e);
-      out[x] = y < ceil ? ceil - (ceil - y) * 0.25 : y;
+      out[x] = y < ceil ? ceil - (ceil - y) * 0.30 : y;
     }
     return out;
   };
@@ -2006,16 +2006,13 @@
       this.img = this.ctx.createImageData(this.cols, this.rows);
       this.buf = new Uint32Array(this.img.data.buffer);
       this.margin = Math.ceil(this.cols * 0.045) + 3;
-      this.ceil = Math.max(this.rows * 0.24, 72 / p);
-      this.fadeTo = Math.max(this.rows * 0.36, 108 / p);
+      this.ceil = Math.max(12, Math.round(this.rows * 0.17));
+      this.fadeTo = Math.max(18, Math.round(this.rows * 0.26));
 
       this.tops = [];
       this.pools = [];
       for (let i = 0; i < this.layers; i++) {
         const t = rdfRidgeline(this.cols, this.rows, i, this.layers, this.seed, this.margin);
-        for (let x = 0; x < t.length; x++) {
-          if (t[x] < this.ceil) t[x] = this.ceil - (this.ceil - t[x]) * 0.2;
-        }
         const pool = new Float32Array(t.length);
         for (let x = 0; x < t.length; x++) {
           pool[x] = 0.45 + 1.1 * rdfFbm(((x - this.margin) / this.cols) * 4, i * 5.3, this.seed + 9, 2);
