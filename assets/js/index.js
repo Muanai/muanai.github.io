@@ -910,15 +910,7 @@ function toggleGroup(id) {
 }
 
 
-(function () {
-  /* Tab switcher */
-  window.switchAboutTab = function (tab, btn) {
-    document.querySelectorAll('.about-tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.about-tab-panel').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('about-panel-' + tab).classList.add('active');
-  };
-})();
+/* Interactive About book handles spread switching in assets/js/about-book.js */
 
 
 (function () {
@@ -960,7 +952,7 @@ function toggleGroup(id) {
   document.querySelectorAll('.skill-card').forEach((el, i) => tag(el, i + 2));
 
   /* ── About ── */
-  document.querySelectorAll('.about-col').forEach((el, i) => tag(el, i + 1));
+  tag(document.getElementById('about-book-wrap'), 2);
 
   /* ── Intersection Observer ── */
   /* Standard observer — for normal-sized elements */
